@@ -51,6 +51,13 @@ export const SUSPECTED_AGENTS: Record<string, Record<string, string>> = {
 export interface AcceptPattern {
   prefix: string;
   name: string;
+  /**
+   * Whether a match counts as an agent. Default true. Set false for a pattern
+   * known to come from a crawler: the match then ends the heuristic chain with
+   * a named non-agent result, so no later heuristic or trigger fallback can
+   * seed an agent session from it.
+   */
+  isAgent?: boolean;
 }
 
 /**
@@ -85,18 +92,28 @@ export const OPENCODE_ACCEPT_PREFIXES: string[] = [
 /** Identity reported when a request matches OpenCode's fingerprint without its self-identifying UA (builds before 2026-08-19 sent a generic Chrome/143 UA). */
 export const OPENCODE_SUSPECTED = { name: 'OpenCode (suspected)', company: 'Anomaly' } as const;
 
+/** Name reported for the html-first crawl framework's Accept list when the UA does not self-identify. */
+export const HTML_FIRST_CRAWLER_NAME = 'html-first crawler';
+
 export const DEFAULT_ACCEPT_TAXONOMY: AcceptPattern[] = [
   // text/plain preferred over markdown. OpenCode's text format sends the full
   // form and is caught by openCodeAcceptHeuristic first; this catches partial
   // or variant lists with the same unusual ordering.
   { prefix: 'text/plain;q=1.0,text/markdown', name: 'text-first agent' },
-  // HTML first, then JSON, markdown, plain text and CSV. Seen from generic Chrome UAs
-  // and from self-identifying AI search bots (Keenable, Aranet) in Sept 2026 traffic,
-  // so it is a shared fetch framework rather than a single product.
+  // HTML first, then JSON, markdown, plain text and CSV. The Accept list of a
+  // crawl framework, not of an interactive agent: KeenableBot and
+  // Aranet-SearchBot send it under their own names (the bot database handles
+  // those before this runs), and through November 2026 every unlabelled sender
+  // was one proxy-pool crawler under a single frozen Chrome/131 string, about
+  // ten requests a day, one per address, around the clock. It asks for the
+  // HTML URL and is served markdown only because the server negotiates. A
+  // robots.txt rule addressed to Aranet-SearchBot did not change what the pool
+  // fetched, so it is reported without an operator and not as an agent.
   {
     prefix:
       'text/html,application/xhtml+xml,application/xml;q=0.9,application/json;q=0.8,text/markdown;q=0.7,text/plain;q=0.6,text/csv;q=0.6',
-    name: 'html-first agent',
+    name: HTML_FIRST_CRAWLER_NAME,
+    isAgent: false,
   },
   // axios-based pattern (same as Claude Code WebFetch, but from non-Claude UAs)
   { prefix: 'text/markdown,text/html,*/*', name: 'axios-pattern agent' },
@@ -229,9 +246,9 @@ export const SPOOFED_BROWSER_NAME = 'browser-spoofing crawler';
  *   Safari 16.4+); a browser UA with `Sec-Fetch-Site` but not the other two is
  *   a fetch library copying a subset. In November 2026 this was the exact
  *   header set of a proxy-pool crawler (147 requests from 144 addresses, one
- *   each, Chrome/131, `Content-Length: 0` on GET, no `Accept-Language`) that
- *   fetched the markdown alternate of HTML pages and otherwise matched the
- *   "html-first agent" Accept pattern.
+ *   each, Chrome/131, no `Accept-Language`) that requested HTML pages with the
+ *   html-first Accept list and was served their markdown by content
+ *   negotiation.
  * - Firefox and Safari never send `Sec-Ch-Ua`; a Gecko or WebKit UA with client
  *   hints is a fetch library wearing a costume.
  * - Chrome and Edge report their own major version in `Sec-Ch-Ua`; a UA whose
@@ -360,7 +377,7 @@ export const acceptTaxonomyHeuristic: SignalHeuristic = (entry: SignalEntry) => 
   const normalized = normalizeAccept(accept);
   for (const pattern of DEFAULT_ACCEPT_TAXONOMY) {
     if (normalized.startsWith(pattern.prefix)) {
-      return { isAgent: true, name: pattern.name, company: null };
+      return { isAgent: pattern.isAgent ?? true, name: pattern.name, company: null };
     }
   }
   return null;

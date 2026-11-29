@@ -93,7 +93,11 @@ export { extractDateKey } from './date.js';
 
 // Aggregation
 export { aggregate, normalizePath } from './aggregate.js';
-export { ROBOTS_TXT_RE, BARE_ORIGIN_REFERRER_RE } from './sessions.js';
+export {
+  ROBOTS_TXT_RE,
+  BARE_ORIGIN_REFERRER_RE,
+  SEARCH_ENGINE_PATH_REFERRER_RE,
+} from './sessions.js';
 
 // Defaults (for consumer-side extension)
 export { DEFAULT_PROGRAMMATIC, DEFAULT_EXACT_PROGRAMMATIC } from './defaults/programmatic.js';
@@ -112,6 +116,7 @@ export {
   cursorHeuristic,
   EXA_FETCH_ACCEPT_PREFIX,
   EXA_FETCH_NAME,
+  HTML_FIRST_CRAWLER_NAME,
   CURSOR_ACCEPT_PREFIX,
   OPENCODE_ACCEPT_PREFIXES,
   OPENCODE_SUSPECTED,

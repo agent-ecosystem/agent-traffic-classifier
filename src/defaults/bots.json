@@ -1992,6 +1992,150 @@
       "name": "Kagi Translate",
       "company": "Kagi",
       "category": "ai-assistant"
+    },
+    {
+      "pattern": "firecrawl-search",
+      "name": "Firecrawl Search",
+      "company": "Firecrawl",
+      "category": "ai-assistant"
+    },
+    {
+      "pattern": "(contact@keenable.ai)",
+      "name": "Keenable needle",
+      "company": "Keenable",
+      "category": "ai-search"
+    },
+    {
+      "pattern": "SeltzSitemapFetcher",
+      "name": "SeltzSitemapFetcher",
+      "company": "Seltz",
+      "category": "ai-search"
+    },
+    {
+      "pattern": "AIWebIndex-Agent",
+      "name": "AIWebIndex-Agent",
+      "company": "Lyrenth",
+      "category": "ai-assistant"
+    },
+    {
+      "pattern": "AIWebIndex/",
+      "name": "AIWebIndex",
+      "company": "Lyrenth",
+      "category": "ai-search"
+    },
+    {
+      "pattern": "TrainingDataFoundationBot",
+      "name": "TrainingDataFoundationBot",
+      "company": null,
+      "category": "ai-crawler"
+    },
+    {
+      "pattern": "IrisBot/",
+      "name": "IrisBot",
+      "company": "Iris",
+      "category": "search-crawler"
+    },
+    {
+      "pattern": "NoahBot",
+      "name": "NoahBot",
+      "company": "Noah Wire",
+      "category": "search-crawler"
+    },
+    {
+      "pattern": "CarpathianBot",
+      "name": "CarpathianBot",
+      "company": "Carpathian",
+      "category": "search-crawler"
+    },
+    {
+      "pattern": "BlogSearchBot",
+      "name": "BlogSearchBot",
+      "company": "blogsearch.io",
+      "category": "search-crawler"
+    },
+    {
+      "pattern": "Wrenni_Spider",
+      "name": "Wrenni_Spider",
+      "company": "Wrenni",
+      "category": "search-crawler"
+    },
+    {
+      "pattern": "SEOkicks",
+      "name": "SEOkicks",
+      "company": "SEOkicks",
+      "category": "seo-bot"
+    },
+    {
+      "pattern": "RankCitedBot",
+      "name": "RankCitedBot",
+      "company": "RankCited",
+      "category": "seo-bot"
+    },
+    {
+      "pattern": "SaaSBrowserBot",
+      "name": "SaaSBrowserBot",
+      "company": "SaaS Browser",
+      "category": "seo-bot"
+    },
+    {
+      "pattern": "DataInsideBot",
+      "name": "DataInsideBot",
+      "company": "DataInside",
+      "category": "seo-bot"
+    },
+    {
+      "pattern": "AgentDataBot",
+      "name": "AgentDataBot",
+      "company": "AgentData",
+      "category": "seo-bot"
+    },
+    {
+      "pattern": "BoehmBot",
+      "name": "BoehmBot",
+      "company": "böhm systems",
+      "category": "seo-bot"
+    },
+    {
+      "pattern": "NetAPI/",
+      "name": "NetAPI Bot",
+      "company": "NetAPI",
+      "category": "seo-bot"
+    },
+    {
+      "pattern": "OusanBot",
+      "name": "OusanBot",
+      "company": "Ousan",
+      "category": "seo-bot"
+    },
+    {
+      "pattern": "FindFiles.net-LinkChecker",
+      "name": "FindFiles.net LinkChecker",
+      "company": "FindFiles.net",
+      "category": "monitoring"
+    },
+    {
+      "pattern": "sitewatch/1.0; contract-address monitor",
+      "name": "sitewatch",
+      "company": null,
+      "category": "monitoring"
+    },
+    {
+      "pattern": "tphotobot",
+      "name": "tphotobot",
+      "company": "estidraft",
+      "category": "scanner"
+    },
+    {
+      "pattern": "wpbot/",
+      "name": "wpbot",
+      "company": null,
+      "category": "scanner"
+    },
+    {
+      "pattern": "FeedbagelBot",
+      "name": "FeedBagel",
+      "company": "FeedBagel",
+      "category": "feed-reader"
     }
   ]
 }

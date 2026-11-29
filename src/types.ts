@@ -216,6 +216,15 @@ export interface SpoofedBrowserOptions {
    * Default true.
    */
   bareOriginReferrers?: boolean;
+  /**
+   * Also demote any browser-UA pair that sent a Google, Bing, or DuckDuckGo
+   * search Referer carrying a path or query
+   * (`https://www.google.com/search?q=...`) and never loaded a static asset.
+   * Those engines send an origin-only referrer (`https://www.google.com/`),
+   * so the longer form only comes from code that set the header by hand.
+   * Default true.
+   */
+  searchEnginePathReferrers?: boolean;
 }
 
 /** Options for detectScanners. */

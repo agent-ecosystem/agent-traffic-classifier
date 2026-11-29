@@ -730,6 +730,67 @@ describe('detectSpoofedBrowsers', () => {
     });
   });
 
+  describe('searchEnginePathReferrers (search Referer with a path)', () => {
+    const SEARCH = 'https://www.google.com/search?q=example.com';
+    it('demotes a single-request current-version pair whose Google Referer carries a query', () => {
+      const probe = log({
+        ip: '7.7.7.7',
+        userAgent: CHROME_NEW,
+        path: '/.env',
+        status: 404,
+        referrer: SEARCH,
+      });
+      const out = detectSpoofedBrowsers(classified([...realChrome, probe]), 'example.com');
+      expect(out[2].classification.category).toBe('spoofed-browser');
+      expect(out.slice(0, 2).every((e) => e.classification.category === 'human')).toBe(true);
+    });
+    it('covers country Google hosts, Bing, and DuckDuckGo', () => {
+      const entries = [
+        log({ ip: '7.7.7.1', userAgent: CHROME_NEW, referrer: 'https://google.co.uk/url?sa=t' }),
+        log({ ip: '7.7.7.2', userAgent: FIREFOX, referrer: 'https://www.bing.com/search?q=x' }),
+        log({ ip: '7.7.7.3', userAgent: CHROME_NEW, referrer: 'https://duckduckgo.com/?q=x' }),
+        log({
+          ip: '7.7.7.4',
+          userAgent: CHROME_NEW,
+          referrer: 'https://www.google.com/goto?gsessionid=abc',
+        }),
+      ];
+      const out = detectSpoofedBrowsers(classified([...realChrome, ...entries]), 'example.com');
+      expect(out.slice(2).every((e) => e.classification.category === 'spoofed-browser')).toBe(true);
+    });
+    it('leaves origin-only search referrers, other Google products, and other engines alone', () => {
+      const entries = [
+        log({ ip: '7.7.7.1', userAgent: CHROME_NEW, referrer: 'https://www.google.com/' }),
+        log({ ip: '7.7.7.2', userAgent: CHROME_NEW, referrer: 'https://www.bing.com/' }),
+        log({ ip: '7.7.7.3', userAgent: CHROME_NEW, referrer: 'https://mail.google.com/mail/u/0' }),
+        log({ ip: '7.7.7.4', userAgent: CHROME_NEW, referrer: 'https://www.baidu.com/link?url=x' }),
+        log({ ip: '7.7.7.5', userAgent: CHROME_NEW, referrer: 'https://other.example/search?q=x' }),
+      ];
+      const out = detectSpoofedBrowsers(classified([...realChrome, ...entries]), 'example.com');
+      expect(out.slice(2).every((e) => e.classification.category === 'human')).toBe(true);
+    });
+    it('keeps a pair that also rendered pages', () => {
+      const entries = [
+        log({ ip: '7.7.7.7', userAgent: CHROME_NEW, path: '/', referrer: SEARCH }),
+        log({
+          ip: '7.7.7.7',
+          userAgent: CHROME_NEW,
+          path: '/css/site.css',
+          referrer: 'https://example.com/',
+        }),
+      ];
+      const out = detectSpoofedBrowsers(classified([...realChrome, ...entries]), 'example.com');
+      expect(out.slice(2).every((e) => e.classification.category === 'human')).toBe(true);
+    });
+    it('can be disabled with searchEnginePathReferrers: false', () => {
+      const probe = log({ ip: '7.7.7.7', userAgent: CHROME_NEW, referrer: SEARCH });
+      const out = detectSpoofedBrowsers(classified([...realChrome, probe]), 'example.com', {
+        searchEnginePathReferrers: false,
+      });
+      expect(out[2].classification.category).toBe('human');
+    });
+  });
+
   describe('externalAssetReferrers (fixed fake referrer on sub-resources)', () => {
     const FAKE = 'https://www.aocr.org/';
     it('demotes a pair that fetched a stylesheet with an off-site referrer, assets and version notwithstanding', () => {

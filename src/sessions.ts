@@ -70,6 +70,19 @@ export const ROBOTS_TXT_RE = /^\/robots\.txt(\?|$)/i;
  * detectSpoofedBrowsers.
  */
 export const BARE_ORIGIN_REFERRER_RE = /^https?:\/\/[^/]+$/i;
+/**
+ * A Referer on a Google, Bing, or DuckDuckGo search host that carries anything
+ * past the origin (`https://www.google.com/search?q=example.com`). All three
+ * serve their result pages with an origin-only referrer policy, and browsers
+ * default to the same for cross-origin navigations, so a real click-through
+ * arrives as `https://www.google.com/` and a path or query only comes from
+ * code that set the header by hand. Limited to the bare and `www.` hosts
+ * (plus `cn.bing.com`): other subdomains are different products, and engines
+ * whose click-through redirectors do pass a full URL (Baidu, Yandex, Yahoo)
+ * are left out. See detectSpoofedBrowsers.
+ */
+export const SEARCH_ENGINE_PATH_REFERRER_RE =
+  /^https?:\/\/(?:(?:www\.)?google\.(?:[a-z]{2,3}|com?\.[a-z]{2})|(?:www\.|cn\.)?bing\.com|(?:www\.)?duckduckgo\.com)(?::\d+)?\/\S/i;
 
 /**
  * Build per-IP session profiles from access log entries.
@@ -625,6 +638,18 @@ export function parseBrowserVersion(
  * under current Chrome and Firefox strings the version test cannot reach; 16
  * pairs had also loaded an asset and all of them were self-identifying bots.
  *
+ * A sixth trigger (`searchEnginePathReferrers`, default on): a browser-UA pair
+ * that sent a Google, Bing, or DuckDuckGo search Referer with a path or query
+ * (see SEARCH_ENGINE_PATH_REFERRER_RE) and never loaded an asset. Those
+ * engines send the origin alone, so the longer form is hand-written. In late
+ * November 2026 logs it was a secrets scanner rotating browser strings across
+ * Cloudflare addresses with `https://www.google.com/search?q=<the site's own
+ * hostname>` on requests for `/.env`, `/.git/HEAD`, and `/config.yaml`, and
+ * single page fetches under Firefox 53 and 54 strings with
+ * `https://www.google.com/goto?gsessionid=...`. Of the 70 browser-UA pairs
+ * that sent one, a single pair had an asset request, and it belonged to the
+ * same scanner.
+ *
  * A fourth trigger (`externalAssetReferrers`, default on): a browser-UA pair
  * that fetched a stylesheet, script, or font with an off-site referrer. A
  * browser's sub-resource requests carry the embedding page as referrer, never
@@ -659,6 +684,7 @@ export function detectSpoofedBrowsers(
   const poolReferrerShare = options?.poolReferrerShare ?? 0;
   const externalAssetReferrers = options?.externalAssetReferrers ?? true;
   const bareOriginReferrers = options?.bareOriginReferrers ?? true;
+  const searchEnginePathReferrers = options?.searchEnginePathReferrers ?? true;
 
   type Pair = {
     ua: string;
@@ -668,6 +694,8 @@ export function detectSpoofedBrowsers(
     robots: boolean;
     /** Sent a Referer that is a bare origin with no path. */
     bareRef: boolean;
+    /** Sent a search-engine Referer that carries a path or query. */
+    searchPathRef: boolean;
     /** Exact off-site referrer URLs this pair sent on a stylesheet, script, or font request. */
     fakeRefs: Set<string>;
     /** Exact off-site referrer URLs this pair sent on any request. */
@@ -692,6 +720,7 @@ export function detectSpoofedBrowsers(
         selfRef: false,
         robots: false,
         bareRef: false,
+        searchPathRef: false,
         fakeRefs: new Set(),
         offsiteRefs: new Set(),
         parsed: parseBrowserVersion(entry.userAgent),
@@ -713,6 +742,8 @@ export function detectSpoofedBrowsers(
     if (selfRef) p.selfRef = true;
     if (ROBOTS_TXT_RE.test(entry.path)) p.robots = true;
     if (entry.referrer && BARE_ORIGIN_REFERRER_RE.test(entry.referrer)) p.bareRef = true;
+    if (entry.referrer && SEARCH_ENGINE_PATH_REFERRER_RE.test(entry.referrer))
+      p.searchPathRef = true;
     if (entry.referrer && !selfRef && p.parsed) {
       p.offsiteRefs.add(entry.referrer);
       if (SUBRESOURCE_RE.test(entry.path)) p.fakeRefs.add(entry.referrer);
@@ -790,6 +821,10 @@ export function detectSpoofedBrowsers(
       continue;
     }
     if (bareOriginReferrers && p.bareRef) {
+      demote.add(key);
+      continue;
+    }
+    if (searchEnginePathReferrers && p.searchPathRef) {
       demote.add(key);
       continue;
     }

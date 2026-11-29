@@ -939,7 +939,7 @@ describe('createSignalClassifier', () => {
   });
 
   describe('html-first Accept taxonomy', () => {
-    it('names the shared html/json/markdown/csv framework', () => {
+    it('reports the shared html/json/markdown/csv crawl framework as a named non-agent', () => {
       const entry = makeSignalEntry({
         trigger: 'content-negotiation',
         headers: {
@@ -950,8 +950,9 @@ describe('createSignalClassifier', () => {
         },
       });
       const result = classifySignalEntry(entry);
-      expect(result.isAgent).toBe(true);
-      expect(result.name).toBe('html-first agent');
+      expect(result.isAgent).toBe(false);
+      expect(result.name).toBe('html-first crawler');
+      expect(result.category).toBeUndefined();
     });
   });
 
