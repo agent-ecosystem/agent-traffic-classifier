@@ -650,6 +650,19 @@ export function parseBrowserVersion(
  * that sent one, a single pair had an asset request, and it belonged to the
  * same scanner.
  *
+ * A seventh trigger (`assetlessCrawls`, default on): a browser-UA pair that
+ * requested at least `crawlMinPaths` distinct paths (default 15) without ever
+ * loading an asset or sending a same-site referrer. The version test cannot
+ * reach a crawler that keeps its browser string recent, and a crawler run from
+ * a handful of fixed addresses is not a pool. In early December 2026 logs one
+ * such crawler on an X11 Chrome/154 string (four majors behind current) made
+ * 340 requests from six dedicated-server addresses, polling the home page
+ * several times a day and walking a whole site at a page every two to three
+ * seconds, with no referrer and no robots.txt fetch. Distinct paths are
+ * counted, not requests, so a returning visitor or a feed reader reloading one
+ * URL with a warm cache never qualifies, and a reader clicking through many
+ * pages with cached assets sends same-site referrers and is exempt.
+ *
  * A fourth trigger (`externalAssetReferrers`, default on): a browser-UA pair
  * that fetched a stylesheet, script, or font with an off-site referrer. A
  * browser's sub-resource requests carry the embedding page as referrer, never
@@ -685,6 +698,8 @@ export function detectSpoofedBrowsers(
   const externalAssetReferrers = options?.externalAssetReferrers ?? true;
   const bareOriginReferrers = options?.bareOriginReferrers ?? true;
   const searchEnginePathReferrers = options?.searchEnginePathReferrers ?? true;
+  const assetlessCrawls = options?.assetlessCrawls ?? true;
+  const crawlMinPaths = options?.crawlMinPaths ?? 15;
 
   type Pair = {
     ua: string;
@@ -696,6 +711,8 @@ export function detectSpoofedBrowsers(
     bareRef: boolean;
     /** Sent a search-engine Referer that carries a path or query. */
     searchPathRef: boolean;
+    /** Distinct paths this pair requested. */
+    paths: Set<string>;
     /** Exact off-site referrer URLs this pair sent on a stylesheet, script, or font request. */
     fakeRefs: Set<string>;
     /** Exact off-site referrer URLs this pair sent on any request. */
@@ -721,6 +738,7 @@ export function detectSpoofedBrowsers(
         robots: false,
         bareRef: false,
         searchPathRef: false,
+        paths: new Set(),
         fakeRefs: new Set(),
         offsiteRefs: new Set(),
         parsed: parseBrowserVersion(entry.userAgent),
@@ -736,6 +754,7 @@ export function detectSpoofedBrowsers(
       }
     }
     p.n++;
+    p.paths.add(entry.path);
     const isAsset = STATIC_ASSET_RE.test(entry.path);
     if (isAsset) p.assets = true;
     const selfRef = isSameSiteReferrer(entry.referrer, domain);
@@ -829,7 +848,7 @@ export function detectSpoofedBrowsers(
       continue;
     }
     if (p.n < minRequests || p.selfRef) continue;
-    if (isStale(p.parsed)) demote.add(key);
+    if (isStale(p.parsed) || (assetlessCrawls && p.paths.size >= crawlMinPaths)) demote.add(key);
   }
 
   if (uaPools) {

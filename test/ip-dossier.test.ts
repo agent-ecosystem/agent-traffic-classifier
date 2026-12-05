@@ -791,6 +791,54 @@ describe('detectSpoofedBrowsers', () => {
     });
   });
 
+  describe('assetlessCrawls (many distinct paths, no assets)', () => {
+    const crawl = (n: number, overrides: Partial<LogEntry> = {}) =>
+      Array.from({ length: n }, (_, i) =>
+        log({ ip: '8.8.8.8', userAgent: CHROME_NEW, path: `/posts/${i}/`, ...overrides }),
+      );
+    it('demotes a current-version pair that requested fifteen distinct paths and no asset', () => {
+      const out = detectSpoofedBrowsers(classified([...realChrome, ...crawl(15)]), 'example.com');
+      expect(out.slice(2).every((e) => e.classification.category === 'spoofed-browser')).toBe(true);
+      expect(out.slice(0, 2).every((e) => e.classification.category === 'human')).toBe(true);
+    });
+    it('leaves a pair below the threshold alone', () => {
+      const out = detectSpoofedBrowsers(classified([...realChrome, ...crawl(14)]), 'example.com');
+      expect(out.every((e) => e.classification.category === 'human')).toBe(true);
+    });
+    it('counts distinct paths, not requests', () => {
+      const reloads = crawl(40, { path: '/' });
+      const out = detectSpoofedBrowsers(classified([...realChrome, ...reloads]), 'example.com');
+      expect(out.every((e) => e.classification.category === 'human')).toBe(true);
+    });
+    it('keeps a pair that navigated with a same-site referrer or loaded an asset', () => {
+      const navigated = crawl(20, { referrer: 'https://example.com/' });
+      const rendered = [
+        ...crawl(20, { ip: '8.8.8.9' }),
+        log({ ip: '8.8.8.9', userAgent: CHROME_NEW, path: '/css/site.css' }),
+      ];
+      const out = detectSpoofedBrowsers(
+        classified([...realChrome, ...navigated, ...rendered]),
+        'example.com',
+      );
+      expect(out.every((e) => e.classification.category === 'human')).toBe(true);
+    });
+    it('honours crawlMinPaths and can be disabled with assetlessCrawls: false', () => {
+      const entries = classified([...realChrome, ...crawl(15)]);
+      const raised = detectSpoofedBrowsers(entries, 'example.com', { crawlMinPaths: 16 });
+      expect(raised.every((e) => e.classification.category === 'human')).toBe(true);
+      const lowered = detectSpoofedBrowsers(
+        classified([...realChrome, ...crawl(5)]),
+        'example.com',
+        {
+          crawlMinPaths: 5,
+        },
+      );
+      expect(lowered[2].classification.category).toBe('spoofed-browser');
+      const off = detectSpoofedBrowsers(entries, 'example.com', { assetlessCrawls: false });
+      expect(off.every((e) => e.classification.category === 'human')).toBe(true);
+    });
+  });
+
   describe('externalAssetReferrers (fixed fake referrer on sub-resources)', () => {
     const FAKE = 'https://www.aocr.org/';
     it('demotes a pair that fetched a stylesheet with an off-site referrer, assets and version notwithstanding', () => {

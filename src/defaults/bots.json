@@ -2136,6 +2136,120 @@
       "name": "FeedBagel",
       "company": "FeedBagel",
       "category": "feed-reader"
+    },
+    {
+      "pattern": "WOXABot",
+      "name": "WOXABot",
+      "company": "WOXA",
+      "category": "search-crawler"
+    },
+    {
+      "pattern": "SofyaBot",
+      "name": "SofyaBot",
+      "company": "Sofya",
+      "category": "search-crawler"
+    },
+    {
+      "pattern": "AprycoBot",
+      "name": "AprycoBot",
+      "company": "Apryco",
+      "category": "search-crawler"
+    },
+    {
+      "pattern": "Wanderwhim-FeedBot",
+      "name": "Wanderwhim",
+      "company": "Wanderwhim",
+      "category": "search-crawler"
+    },
+    {
+      "pattern": "BingPreview",
+      "name": "BingPreview",
+      "company": "Microsoft",
+      "category": "search-crawler"
+    },
+    {
+      "pattern": "dulenobot",
+      "name": "dulenobot",
+      "company": "duleno",
+      "category": "ai-search"
+    },
+    {
+      "pattern": "mirendil-ore",
+      "name": "mirendil-ore",
+      "company": "Mirendil",
+      "category": "ai-crawler"
+    },
+    {
+      "pattern": "+https://ora.ai/bot",
+      "name": "OraBot",
+      "company": "Ora",
+      "category": "seo-bot"
+    },
+    {
+      "pattern": "TrustedByPeople.com Bot",
+      "name": "TrustedByPeople.com Bot",
+      "company": "TrustedByPeople",
+      "category": "seo-bot"
+    },
+    {
+      "pattern": "VelenPublicWebCrawler",
+      "name": "Velen",
+      "company": "Hunter",
+      "category": "seo-bot"
+    },
+    {
+      "pattern": "webatlabot",
+      "name": "webatlabot",
+      "company": "webatla",
+      "category": "seo-bot"
+    },
+    {
+      "pattern": "InReachBot",
+      "name": "InReachBot",
+      "company": "InReach Ventures",
+      "category": "seo-bot"
+    },
+    {
+      "pattern": "FossickBot",
+      "name": "FossickBot",
+      "company": "FirstSited",
+      "category": "seo-bot"
+    },
+    {
+      "pattern": "CrawlCove-Crawler",
+      "name": "Crawl Cove",
+      "company": "Crawl Cove",
+      "category": "seo-bot"
+    },
+    {
+      "pattern": "+https://devrelyard.com",
+      "name": "YardBot",
+      "company": "Yard",
+      "category": "seo-bot"
+    },
+    {
+      "pattern": "AcumonDomainAssurance",
+      "name": "Acumon Domain Assurance",
+      "company": "Acumon",
+      "category": "monitoring"
+    },
+    {
+      "pattern": "Stripebot",
+      "name": "Stripebot",
+      "company": "Stripe",
+      "category": "monitoring"
+    },
+    {
+      "pattern": "mcpsee-observatory",
+      "name": "mcpsee",
+      "company": "mcpsee",
+      "category": "scanner"
+    },
+    {
+      "pattern": "WP-Safe-Scanner",
+      "name": "WP-Safe-Scanner",
+      "company": "unknown",
+      "category": "scanner"
     }
   ]
 }

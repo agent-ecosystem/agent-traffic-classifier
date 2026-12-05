@@ -225,6 +225,14 @@ export interface SpoofedBrowserOptions {
    * Default true.
    */
   searchEnginePathReferrers?: boolean;
+  /**
+   * Also demote any browser-UA pair that requested at least `crawlMinPaths`
+   * distinct paths, never loaded a static asset, and never sent a same-site
+   * referrer, whatever its browser version. Default true.
+   */
+  assetlessCrawls?: boolean;
+  /** Minimum distinct paths from one IP+UA pair for the `assetlessCrawls` trigger. Default 15. */
+  crawlMinPaths?: number;
 }
 
 /** Options for detectScanners. */
