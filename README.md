@@ -30,6 +30,14 @@ Given access log entries (and optionally HTTP header signals), the library:
 npm install agent-traffic-classifier
 ```
 
+### Edge runtimes, workers, and browsers
+
+The main entry includes the log-file adapters (`readLogFiles`, `parseSignalLog`), which use Node.js `fs`, `zlib`, `readline`, and `path`, so it does not bundle for runtimes without Node.js built-ins. Import from `agent-traffic-classifier/core` there instead. It exports everything the main entry does except the Apache and JSONL adapters (`parseLine`, `LOG_LINE_RE`, `parseApacheTs`, `parseApacheTzOffset`, `readLogFiles`, `parseSignalLog`, `parseSignalTs`), and nothing it reaches imports a Node.js built-in.
+
+```ts
+import { createClassifier, createSignalClassifier } from 'agent-traffic-classifier/core';
+```
+
 ## Quick start
 
 ### Access logs only

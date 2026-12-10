@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) with 0.x semantics: minor versions may change classification behavior.
 
+## [Unreleased]
+
+### Added
+
+- **`agent-traffic-classifier/core` entry point** for edge runtimes, workers, and browsers. It exports everything the main entry does except the Apache and JSONL log-file adapters, whose modules import `fs`, `zlib`, `readline`, and `path` and made the main entry fail to bundle for targets without Node.js built-ins. The main entry now re-exports `core` and is otherwise unchanged. A test walks the import graph from `src/core.ts` and fails if it reaches a Node.js built-in.
+
 ## [0.10.0] - 2026-12-05
 
 Based on a check of November 28 to December 5, 2026 logs across 24 sites (83,016 requests, 2,328 signal entries) with 0.9.0. The 0.9.0 triggers held. Every one of the 413 requests carrying a search-engine Referer with a path came from the secrets scanner the trigger was written for, and the asset-loading sessions still top out at Chrome 158 (159 just appearing), Edge 158, Firefox 161, and Safari 27, so `DEFAULT_REFERENCE_FLOOR` is unchanged. One shape survived as `human`.
